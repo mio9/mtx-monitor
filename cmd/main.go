@@ -4,11 +4,12 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/spf13/cobra"
 	"mio9/mtx-monitor/internal/cli"
 	"mio9/mtx-monitor/internal/config"
 	"mio9/mtx-monitor/internal/constants"
 	"mio9/mtx-monitor/internal/tui"
+
+	"github.com/spf13/cobra"
 )
 
 var rootCmd = &cobra.Command{
