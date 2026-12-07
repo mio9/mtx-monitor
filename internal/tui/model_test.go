@@ -87,3 +87,29 @@ func TestSnapshotUpdatesDashboard(t *testing.T) {
 		t.Fatal("poll tick did not start a poll")
 	}
 }
+
+func TestToggleEnforcement(t *testing.T) {
+	app, err := NewModel(config.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if app.state.EnforcementEnabled {
+		t.Fatal("enforcement should default to off")
+	}
+
+	_, _ = app.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'e'}})
+	if !app.state.EnforcementEnabled {
+		t.Fatal("e did not enable enforcement")
+	}
+	if app.state.ActionMessage == nil || *app.state.ActionMessage != "enforcement on" {
+		t.Fatal("toggle did not report the action message")
+	}
+
+	_, _ = app.Update(tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune{'e'}})
+	if app.state.EnforcementEnabled {
+		t.Fatal("e did not disable enforcement")
+	}
+	if app.state.ActionMessage == nil || *app.state.ActionMessage != "enforcement off" {
+		t.Fatal("toggle did not report the action message")
+	}
+}

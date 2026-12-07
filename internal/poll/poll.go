@@ -102,10 +102,11 @@ type PollSnapshot struct {
 
 // RunPollCycleOptions holds dependencies for a poll cycle.
 type RunPollCycleOptions struct {
-	Client           *mediamtx.Client
-	Tracker          *bitrate.Tracker
-	MaxBitrateBps    int
-	PathIncludeRegex *regexp.Regexp
+	Client             *mediamtx.Client
+	Tracker            *bitrate.Tracker
+	MaxBitrateBps      int
+	PathIncludeRegex   *regexp.Regexp
+	EnforcementEnabled bool
 }
 
 // PlaybackSessionSource groups playback sessions with their reader type.
@@ -190,7 +191,7 @@ func RunPollCycle(ctx context.Context, opts RunPollCycleOptions) PollSnapshot {
 	for _, path := range enforced {
 		bps := pathBitrateBps[path.Name]
 		row := buildSessionRow(path, bps, maxBitrateBps)
-		if row.OverLimit {
+		if row.OverLimit && opts.EnforcementEnabled {
 			row = processEnforcedPath(ctx, path, row, client, tracker)
 		}
 		enforcedRows = append(enforcedRows, row)

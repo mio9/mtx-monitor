@@ -86,7 +86,7 @@ func renderMain(state DashboardState, handlers Handlers, frame int) string {
 	var content string
 	switch state.ActiveSection {
 	case SectionEnforced:
-		content = sessionTable(state.Snapshot.Enforced, state.Config.MaxBitrateBps, true, state.SelectedKeys["enforced"], textWidth)
+		content = sessionTable(state.Snapshot.Enforced, state.Config.MaxBitrateBps, state.EnforcementEnabled, state.SelectedKeys["enforced"], textWidth)
 	case SectionOther:
 		content = sessionTable(state.Snapshot.Other, state.Config.MaxBitrateBps, false, state.SelectedKeys["other"], textWidth)
 	case SectionViewers:
@@ -96,7 +96,7 @@ func renderMain(state DashboardState, handlers Handlers, frame int) string {
 	}
 
 	body := []string{
-		statusBar(inner, updatedStr, getStatusHints(state.ActiveSection)),
+		statusBar(inner, updatedStr, getStatusHints(state)),
 		"",
 	}
 	if len(msgLines) > 0 {
@@ -192,14 +192,18 @@ func compactTabs(state DashboardState) string {
 	return lipgloss.JoinHorizontal(lipgloss.Top, rendered...)
 }
 
-func getStatusHints(activeSection DashboardSection) string {
-	if activeSection == SectionViewers {
-		return "↑/↓ path | c collapse | p pin | Tab filter | q quit"
+func getStatusHints(state DashboardState) string {
+	toggle := "enforce:off"
+	if state.EnforcementEnabled {
+		toggle = "enforce:on"
 	}
-	if activeSection == SectionInstance {
-		return "←/→ section | q quit"
+	if state.ActiveSection == SectionViewers {
+		return fmt.Sprintf("e %s | ↑/↓ path | c collapse | p pin | Tab filter | q quit", toggle)
 	}
-	return "←/→ section | w watch | k kick | q quit"
+	if state.ActiveSection == SectionInstance {
+		return fmt.Sprintf("e %s | ←/→ section | q quit", toggle)
+	}
+	return fmt.Sprintf("e %s | ←/→ section | w watch | k kick | q quit", toggle)
 }
 
 func formatTimestamp(timeMs int64) string {
@@ -277,6 +281,12 @@ func instancePanel(state DashboardState, textWidth int) string {
 		fmt.Sprintf("%-14s%s", "Version", version),
 		fmt.Sprintf("%-14s%s", "Started", started),
 		fmt.Sprintf("%-14s%dms", "Poll", state.Config.PollIntervalMs),
+		fmt.Sprintf("%-14s%s", "Enforcement", func() string {
+			if state.EnforcementEnabled {
+				return "on"
+			}
+			return "off"
+		}()),
 		fmt.Sprintf("%-14s%s", "Limit", bitrate.FormatBitrate(state.Config.MaxBitrateBps)),
 		fmt.Sprintf("%-14s%s", "Path filter", pathFilter),
 		fmt.Sprintf("%-14s%s", "Status", connection),

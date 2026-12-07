@@ -134,6 +134,13 @@ func (m *model) handleKey(key tea.KeyMsg) (tea.Model, tea.Cmd) {
 		if m.state.ActiveSection == SectionViewers && m.state.ViewerUi.SelectedPathName != nil {
 			m.state.ViewerUi = ToggleViewerPathPinned(m.state.ViewerUi, *m.state.ViewerUi.SelectedPathName)
 		}
+	case "e":
+		m.state.EnforcementEnabled = !m.state.EnforcementEnabled
+		msg := "enforcement on"
+		if !m.state.EnforcementEnabled {
+			msg = "enforcement off"
+		}
+		m.state.ActionMessage = &msg
 	}
 
 	return m, nil
@@ -204,10 +211,11 @@ type pollTick struct{}
 
 func (m *model) pollCmd() tea.Cmd {
 	opts := poll.RunPollCycleOptions{
-		Client:           m.client,
-		Tracker:          m.tracker,
-		MaxBitrateBps:    m.state.Config.MaxBitrateBps,
-		PathIncludeRegex: m.state.Config.PathIncludeRegex,
+		Client:             m.client,
+		Tracker:            m.tracker,
+		MaxBitrateBps:      m.state.Config.MaxBitrateBps,
+		PathIncludeRegex:   m.state.Config.PathIncludeRegex,
+		EnforcementEnabled: m.state.EnforcementEnabled,
 	}
 	return func() tea.Msg {
 		return poll.RunPollCycle(context.Background(), opts)

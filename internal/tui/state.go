@@ -30,14 +30,15 @@ type ViewerUiState struct {
 
 // DashboardState is the full TUI application state.
 type DashboardState struct {
-	Config        config.Config
-	Snapshot      poll.PollSnapshot
-	LastUpdatedMs *int64 // Unix ms, nil = never
-	ActiveSection DashboardSection
-	SelectedKeys  map[string]string // section → row name (enforced/other/viewers)
-	ConfirmKick   *poll.SessionRow
-	ActionMessage *string
-	ViewerUi      ViewerUiState
+	Config             config.Config
+	Snapshot           poll.PollSnapshot
+	LastUpdatedMs      *int64 // Unix ms, nil = never
+	ActiveSection      DashboardSection
+	SelectedKeys       map[string]string // section → row name (enforced/other/viewers)
+	ConfirmKick        *poll.SessionRow
+	ActionMessage      *string
+	ViewerUi           ViewerUiState
+	EnforcementEnabled bool
 }
 
 // createInitialState returns the initial dashboard state.
@@ -56,9 +57,10 @@ func CreateInitialState(cfg config.Config) DashboardState {
 			"other":    "",
 			"viewers":  "",
 		},
-		ConfirmKick:   nil,
-		ActionMessage: nil,
-		ViewerUi:      ViewerUiState{},
+		ConfirmKick:        nil,
+		ActionMessage:      nil,
+		ViewerUi:           ViewerUiState{},
+		EnforcementEnabled: false,
 	}
 }
 

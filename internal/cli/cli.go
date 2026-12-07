@@ -34,10 +34,11 @@ func RunCLI(cfg *config.Config) error {
 	signal.Notify(sigCh, syscall.SIGINT, syscall.SIGTERM)
 
 	opts := poll.RunPollCycleOptions{
-		Client:           client,
-		Tracker:          tracker,
-		MaxBitrateBps:    cfg.MaxBitrateBps,
-		PathIncludeRegex: cfg.PathIncludeRegex,
+		Client:             client,
+		Tracker:            tracker,
+		MaxBitrateBps:      cfg.MaxBitrateBps,
+		PathIncludeRegex:   cfg.PathIncludeRegex,
+		EnforcementEnabled: true,
 	}
 
 	for {
